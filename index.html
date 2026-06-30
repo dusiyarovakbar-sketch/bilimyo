@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilimyo'l — O'quvchilarga yordam platformasi</title>
+<style>
+  :root{
+    --bg:#0f1410;
+    --bg-soft:#161d17;
+    --surface:#1c241d;
+    --ink:#eef0e8;
+    --ink-dim:#a7b3a1;
+    --accent:#d4ff5a;
+    --accent-soft:rgba(212,255,90,0.12);
+    --coral:#ff6b4a;
+    --line:#2a342a;
+    --display-font:'Fraunces', Georgia, serif;
+    --body-font:'Inter', system-ui, sans-serif;
+    --mono-font:'JetBrains Mono', monospace;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body-font);
+    line-height:1.55;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 32px;position:relative;}
+
+  /* noise/grain texture */
+  body::after{
+    content:"";
+    position:fixed; inset:0; pointer-events:none; z-index:999;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  }
+
+  header{
+    padding:28px 0;
+    display:flex;justify-content:space-between;align-items:center;
+    position:sticky; top:0; z-index:50;
+    background:rgba(15,20,16,0.85);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-family:var(--display-font);
+    font-weight:600;
+    font-size:24px;
+    letter-spacing:-0.5px;
+  }
+  .logo span{color:var(--accent);}
+  nav{display:flex;gap:32px;align-items:center;font-size:14px;font-weight:500;}
+  nav a.navlink{opacity:0.7;transition:opacity .2s;}
+  nav a.navlink:hover{opacity:1;}
+  .langs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:4px;}
+  .lang-btn{
+    font-family:var(--mono-font);font-size:11px;font-weight:600;
+    padding:6px 13px;border-radius:16px;cursor:pointer;border:none;background:transparent;color:var(--ink-dim);
+    letter-spacing:0.5px;
+  }
+  .lang-btn.active{background:var(--accent);color:#0f1410;}
+
+  /* HERO */
+  .hero{padding:120px 0 90px;position:relative;}
+  .hero-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;align-items:center;}
+  @media (max-width:860px){.hero-grid{grid-template-columns:1fr;}}
+
+  .eyebrow{
+    font-family:var(--mono-font);
+    font-size:12px;color:var(--accent);
+    text-transform:uppercase;letter-spacing:2px;
+    margin-bottom:24px;
+    display:inline-flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);}
+
+  h1{
+    font-family:var(--display-font);
+    font-size:clamp(40px,6.2vw,72px);
+    line-height:1.02;
+    font-weight:700;
+    letter-spacing:-1px;
+    margin-bottom:28px;
+  }
+  h1 em{
+    font-style:italic;
+    color:var(--accent);
+    font-weight:600;
+  }
+  .hero-sub{
+    font-size:18px;
+    color:var(--ink-dim);
+    max-width:480px;
+    margin-bottom:40px;
+  }
+  .cta-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--accent);
+    color:#0f1410;
+    padding:16px 32px;
+    border-radius:100px;
+    font-weight:600;
+    font-size:15px;
+    display:inline-block;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(212,255,90,0.25);}
+  .btn-secondary{
+    font-weight:600;font-size:15px;
+    padding:16px 8px;
+    display:inline-flex;align-items:center;gap:8px;
+    color:var(--ink-dim);
+  }
+  .btn-secondary:hover{color:var(--ink);}
+
+  /* hero visual: orbiting subject chips */
+  .hero-visual{
+    position:relative;
+    height:420px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .orbit-center{
+    width:130px;height:130px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--accent), #8fbf2e 70%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--display-font);
+    font-weight:700;
+    font-size:15px;
+    color:#0f1410;
+    text-align:center;
+    z-index:3;
+    box-shadow:0 0 60px rgba(212,255,90,0.3);
+  }
+  .orbit-chip{
+    position:absolute;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px 18px;
+    font-size:13px;
+    font-weight:500;
+    color:var(--ink);
+    animation:float 6s ease-in-out infinite;
+  }
+  .orbit-chip:nth-child(2){top:8%; left:4%; animation-delay:0s;}
+  .orbit-chip:nth-child(3){top:14%; right:0%; animation-delay:1.2s;}
+  .orbit-chip:nth-child(4){bottom:18%; left:0%; animation-delay:2.4s;}
+  .orbit-chip:nth-child(5){bottom:6%; right:8%; animation-delay:3.6s;}
+  .orbit-chip:nth-child(6){top:46%; left:-6%; animation-delay:4.8s;}
+  @keyframes float{
+    0%,100%{transform:translateY(0px);}
+    50%{transform:translateY(-12px);}
+  }
+  @media (max-width:860px){
+    .hero-visual{display:none;}
+  }
+
+  /* SECTIONS */
+  section{padding:80px 0;position:relative;}
+  .section-head{margin-bottom:48px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px;}
+  .section-num{
+    font-family:var(--mono-font);
+    color:var(--accent);
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:1.5px;
+    margin-bottom:10px;
+    text-transform:uppercase;
+  }
+  h2{
+    font-family:var(--display-font);
+    font-size:38px;
+    font-weight:600;
+    letter-spacing:-0.5px;
+  }
+  .section-desc{color:var(--ink-dim);font-size:15px;max-width:320px;}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  @media (max-width:860px){.cards{grid-template-columns:1fr;}}
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:32px;
+    position:relative;
+    transition:transform .25s, border-color .25s;
+    overflow:hidden;
+  }
+  .card:hover{transform:translateY(-6px);border-color:var(--accent);}
+  .card-num{
+    font-family:var(--mono-font);
+    font-size:13px;
+    color:var(--ink-dim);
+    margin-bottom:24px;
+  }
+  .card h3{font-size:21px;margin-bottom:12px;font-family:var(--display-font);font-weight:600;}
+  .card p{font-size:14.5px;color:var(--ink-dim);}
+  .card-glow{
+    position:absolute; width:160px; height:160px; border-radius:50%;
+    background:var(--accent); opacity:0.06; filter:blur(40px);
+    top:-60px; right:-60px;
+  }
+
+  .subjects-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .pill{
+    background:var(--surface);
+    border:1px solid var(--line);
+    padding:11px 20px;
+    border-radius:100px;
+    font-size:14px;
+    font-weight:500;
+    transition:border-color .2s, color .2s;
+  }
+  .pill:hover{border-color:var(--accent);color:var(--accent);}
+
+  .how-list{display:flex; flex-direction:column;}
+  .how-item{
+    display:grid;grid-template-columns:80px 1fr;gap:24px;
+    padding:32px 0;
+    border-bottom:1px solid var(--line);
+    align-items:start;
+  }
+  .how-item:first-child{padding-top:0;}
+  .how-item:last-child{border-bottom:none;}
+  .how-num{
+    font-family:var(--display-font);
+    font-size:40px;
+    font-weight:700;
+    color:transparent;
+    -webkit-text-stroke:1.5px var(--accent);
+  }
+  .how-item h4{font-size:19px;margin-bottom:8px;font-weight:600;font-family:var(--display-font);}
+  .how-item p{font-size:14.5px;color:var(--ink-dim);max-width:520px;}
+
+  .cta-band{
+    background:linear-gradient(135deg, var(--surface), var(--bg-soft));
+    border:1px solid var(--line);
+    border-radius:28px;
+    padding:64px 48px;
+    text-align:center;
+    margin:24px 0;
+    position:relative;
+    overflow:hidden;
+  }
+  .cta-band::before{
+    content:"";
+    position:absolute; width:300px; height:300px;
+    background:var(--accent); opacity:0.08; filter:blur(80px);
+    top:-100px; left:50%; transform:translateX(-50%);
+  }
+  .cta-band h2{margin-bottom:14px;position:relative;}
+  .cta-band p{color:var(--ink-dim);margin-bottom:32px;max-width:420px;margin-inline:auto;position:relative;}
+
+  form.register{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:36px;
+    display:grid;gap:18px;
+    max-width:460px;
+  }
+  form.register label{font-size:12px;font-weight:600;color:var(--ink-dim);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:0.5px;}
+  form.register input, form.register select{
+    width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:10px;
+    font-family:var(--body-font);font-size:14px;background:var(--bg);color:var(--ink);
+  }
+  form.register input::placeholder{color:var(--ink-dim);}
+  form.register input:focus, form.register select:focus{outline:2px solid var(--accent);}
+  form.register button{
+    background:var(--accent);color:#0f1410;border:none;
+    padding:15px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer;
+    transition:transform .2s;
+  }
+  form.register button:hover{transform:translateY(-2px);}
+  .form-note{font-size:12px;color:var(--ink-dim);}
+
+  footer{
+    padding:48px 0;
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;color:var(--ink-dim);
+    flex-wrap:wrap;gap:12px;
+  }
+
+  *:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="logo">Bilim<span>yo'l</span></div>
+    <nav>
+      <a class="navlink" href="#features">Imkoniyatlar</a>
+      <a class="navlink" href="#subjects">Fanlar</a>
+      <a class="navlink" href="#register">Ro'yxat</a>
+      <div class="langs">
+        <button class="lang-btn active" data-lang="uz">UZ</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow" data-i18n="eyebrow">O'quvchilar uchun platforma</div>
+        <h1 data-i18n="hero_title">O'rganing, mashq qiling, <em>natija</em> ko'ring</h1>
+        <p class="hero-sub" data-i18n="hero_sub">Video darslar, mavzuma oid testlar va shaxsiy repetitorlar — bitta joyda. Maktabdan SAT'gacha.</p>
+        <div class="cta-row">
+          <a href="#register" class="btn-primary" data-i18n="cta_start">Bepul boshlash</a>
+          <a href="#features" class="btn-secondary" data-i18n="cta_learn">Qanday ishlaydi →</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="orbit-center" data-i18n="orbit_center">Sizning<br>o'sishingiz</div>
+        <div class="orbit-chip" data-i18n="chip1">📐 Matematika</div>
+        <div class="orbit-chip" data-i18n="chip2">🎯 SAT</div>
+        <div class="orbit-chip" data-i18n="chip3">🧪 Kimyo</div>
+        <div class="orbit-chip" data-i18n="chip4">🗣️ Ingliz tili</div>
+        <div class="orbit-chip" data-i18n="chip5">👨‍🏫 Repetitor</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="section-head">
+      <div>
+        <div class="section-num" data-i18n="features_num">UCH USTUN</div>
+        <h2 data-i18n="features_title">Bir platforma, uch yo'l</h2>
+      </div>
+      <p class="section-desc" data-i18n="features_desc">Bittasi yetishmasa, ikkinchisi yordam beradi.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-glow"></div>
+        <div class="card-num">01</div>
+        <h3 data-i18n="f1_title">Video darslar</h3>
+        <p data-i18n="f1_desc">Har bir mavzu bo'yicha qisqa, tushunarli video darslar — kerakli joyiga qaytib ko'rish mumkin.</p>
+      </div>
+      <div class="card">
+        <div class="card-glow"></div>
+        <div class="card-num">02</div>
+        <h3 data-i18n="f2_title">Mashq va testlar</h3>
+        <p data-i18n="f2_desc">Har bir mavzudan keyin avtomatik tekshiriladigan testlar, bo'shliqlaringizni aniq ko'rsatadi.</p>
+      </div>
+      <div class="card">
+        <div class="card-glow"></div>
+        <div class="card-num">03</div>
+        <h3 data-i18n="f3_title">Shaxsiy repetitor</h3>
+        <p data-i18n="f3_desc">O'zingizga mos ustozni tanlang va jonli darslar orqali individual yordam oling.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="subjects">
+    <div class="section-head">
+      <div>
+        <div class="section-num" data-i18n="subjects_num">FANLAR</div>
+        <h2 data-i18n="subjects_title">Maktabdan abituriyentgacha</h2>
+      </div>
+    </div>
+    <div class="subjects-row">
+      <div class="pill" data-i18n="s1">Matematika</div>
+      <div class="pill" data-i18n="s2">Ingliz tili</div>
+      <div class="pill" data-i18n="s3">Fizika</div>
+      <div class="pill" data-i18n="s4">Kimyo</div>
+      <div class="pill" data-i18n="s5">SAT tayyorgarligi</div>
+      <div class="pill" data-i18n="s6">DTM tayyorgarligi</div>
+      <div class="pill" data-i18n="s7">IELTS</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <div class="section-num" data-i18n="how_num">JARAYON</div>
+        <h2 data-i18n="how_title">Qanday ishlaydi</h2>
+      </div>
+    </div>
+    <div class="how-list">
+      <div class="how-item">
+        <div class="how-num">01</div>
+        <div><h4 data-i18n="h1_title">Darajangizni aniqlang</h4><p data-i18n="h1_desc">Qisqa test orqali qaysi mavzularda bo'shliq borligini bilib oling.</p></div>
+      </div>
+      <div class="how-item">
+        <div class="how-num">02</div>
+        <div><h4 data-i18n="h2_title">Shaxsiy reja oling</h4><p data-i18n="h2_desc">Platforma sizga mos video darslar va mashqlar tartibini tuzadi.</p></div>
+      </div>
+      <div class="how-item">
+        <div class="how-num">03</div>
+        <div><h4 data-i18n="h3_title">Kerak bo'lsa, ustozga ulaning</h4><p data-i18n="h3_desc">Qiyin mavzularda jonli darslar uchun repetitor band qiling.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="register">
+    <div class="cta-band">
+      <div class="section-num" data-i18n="reg_num">BOSHLASH</div>
+      <h2 data-i18n="reg_title">Hoziroq ro'yxatdan o'ting</h2>
+      <p data-i18n="reg_sub">Daqiqalar ichida boshlaymiz, kursni siz uchun moslab beramiz.</p>
+      <form class="register" id="registerForm" style="margin:0 auto; text-align:left;">
+        <div>
+          <label data-i18n="label_name">Ism</label>
+          <input type="text" id="regName" required>
+        </div>
+        <div>
+          <label data-i18n="label_phone">Telefon raqam</label>
+          <input type="tel" id="regPhone" placeholder="+998" required>
+        </div>
+        <div>
+          <label data-i18n="label_level">Daraja</label>
+          <select id="regLevel">
+            <option data-i18n="opt_school">Maktab o'quvchisi</option>
+            <option data-i18n="opt_applicant">Abituriyent</option>
+          </select>
+        </div>
+        <button type="submit" id="regSubmitBtn" data-i18n="btn_submit">Yuborish</button>
+        <div class="form-note" data-i18n="form_note">Ro'yxatdan o'tgach, sizga eng mos kursni tavsiya qilamiz.</div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div data-i18n="footer_text">© 2026 Bilimyo'l — O'quvchilar uchun ta'lim platformasi</div>
+    <div data-i18n="footer_contact">Telegram: @bilimyol</div>
+  </footer>
+</div>
+
+<script>
+const translations = {
+  uz: {
+    eyebrow:"O'quvchilar uchun platforma",
+    hero_title:"O'rganing, mashq qiling, <em>natija</em> ko'ring",
+    hero_sub:"Video darslar, mavzuma oid testlar va shaxsiy repetitorlar — bitta joyda. Maktabdan SAT'gacha.",
+    cta_start:"Bepul boshlash", cta_learn:"Qanday ishlaydi →",
+    orbit_center:"Sizning<br>o'sishingiz",
+    chip1:"📐 Matematika", chip2:"🎯 SAT", chip3:"🧪 Kimyo", chip4:"🗣️ Ingliz tili", chip5:"👨‍🏫 Repetitor",
+    features_num:"UCH USTUN", features_title:"Bir platforma, uch yo'l", features_desc:"Bittasi yetishmasa, ikkinchisi yordam beradi.",
+    f1_title:"Video darslar", f1_desc:"Har bir mavzu bo'yicha qisqa, tushunarli video darslar — kerakli joyiga qaytib ko'rish mumkin.",
+    f2_title:"Mashq va testlar", f2_desc:"Har bir mavzudan keyin avtomatik tekshiriladigan testlar, bo'shliqlaringizni aniq ko'rsatadi.",
+    f3_title:"Shaxsiy repetitor", f3_desc:"O'zingizga mos ustozni tanlang va jonli darslar orqali individual yordam oling.",
+    subjects_num:"FANLAR", subjects_title:"Maktabdan abituriyentgacha",
+    s1:"Matematika", s2:"Ingliz tili", s3:"Fizika", s4:"Kimyo", s5:"SAT tayyorgarligi", s6:"DTM tayyorgarligi", s7:"IELTS",
+    how_num:"JARAYON", how_title:"Qanday ishlaydi",
+    h1_title:"Darajangizni aniqlang", h1_desc:"Qisqa test orqali qaysi mavzularda bo'shliq borligini bilib oling.",
+    h2_title:"Shaxsiy reja oling", h2_desc:"Platforma sizga mos video darslar va mashqlar tartibini tuzadi.",
+    h3_title:"Kerak bo'lsa, ustozga ulaning", h3_desc:"Qiyin mavzularda jonli darslar uchun repetitor band qiling.",
+    reg_num:"BOSHLASH", reg_title:"Hoziroq ro'yxatdan o'ting", reg_sub:"Daqiqalar ichida boshlaymiz, kursni siz uchun moslab beramiz.",
+    label_name:"Ism", label_phone:"Telefon raqam", label_level:"Daraja",
+    opt_school:"Maktab o'quvchisi", opt_applicant:"Abituriyent",
+    btn_submit:"Yuborish", form_note:"Ro'yxatdan o'tgach, sizga eng mos kursni tavsiya qilamiz.",
+    footer_text:"© 2026 Bilimyo'l — O'quvchilar uchun ta'lim platformasi", footer_contact:"Telegram: @bilimyol",
+    form_success:"Rahmat! Tez orada siz bilan bog'lanamiz."
+  },
+  ru: {
+    eyebrow:"Платформа для учеников",
+    hero_title:"Учитесь, тренируйтесь, получайте <em>результат</em>",
+    hero_sub:"Видеоуроки, тесты по темам и личные репетиторы — всё в одном месте. От школы до SAT.",
+    cta_start:"Начать бесплатно", cta_learn:"Как это работает →",
+    orbit_center:"Ваш<br>рост",
+    chip1:"📐 Математика", chip2:"🎯 SAT", chip3:"🧪 Химия", chip4:"🗣️ Английский", chip5:"👨‍🏫 Репетитор",
+    features_num:"ТРИ ОПОРЫ", features_title:"Одна платформа, три способа", features_desc:"Если одного не хватает, поможет другое.",
+    f1_title:"Видеоуроки", f1_desc:"Короткие и понятные видеоуроки по каждой теме — можно пересматривать нужный момент.",
+    f2_title:"Тесты и упражнения", f2_desc:"После каждой темы — тест с автоматической проверкой, который точно показывает пробелы.",
+    f3_title:"Личный репетитор", f3_desc:"Выберите подходящего преподавателя и получайте индивидуальную помощь на живых занятиях.",
+    subjects_num:"ПРЕДМЕТЫ", subjects_title:"От школы до абитуриента",
+    s1:"Математика", s2:"Английский язык", s3:"Физика", s4:"Химия", s5:"Подготовка к SAT", s6:"Подготовка к ДТМ", s7:"IELTS",
+    how_num:"ПРОЦЕСС", how_title:"Как это работает",
+    h1_title:"Определите свой уровень", h1_desc:"Короткий тест покажет, в каких темах есть пробелы.",
+    h2_title:"Получите личный план", h2_desc:"Платформа составит порядок видеоуроков и упражнений именно для вас.",
+    h3_title:"При необходимости — к репетитору", h3_desc:"Запишитесь на живые занятия по сложным темам.",
+    reg_num:"НАЧАТЬ", reg_title:"Зарегистрируйтесь сейчас", reg_sub:"Начнём за несколько минут, подберём курс именно вам.",
+    label_name:"Имя", label_phone:"Номер телефона", label_level:"Уровень",
+    opt_school:"Школьник", opt_applicant:"Абитуриент",
+    btn_submit:"Отправить", form_note:"После регистрации мы порекомендуем вам наиболее подходящий курс.",
+    footer_text:"© 2026 Bilimyo'l — образовательная платформа для учеников", footer_contact:"Telegram: @bilimyol",
+    form_success:"Спасибо! Мы скоро с вами свяжемся."
+  },
+  en: {
+    eyebrow:"A platform for students",
+    hero_title:"Learn, practice, see <em>results</em>",
+    hero_sub:"Video lessons, topic tests, and personal tutors — all in one place. From school to SAT.",
+    cta_start:"Start for free", cta_learn:"How it works →",
+    orbit_center:"Your<br>growth",
+    chip1:"📐 Math", chip2:"🎯 SAT", chip3:"🧪 Chemistry", chip4:"🗣️ English", chip5:"👨‍🏫 Tutor",
+    features_num:"THREE PILLARS", features_title:"One platform, three ways", features_desc:"When one isn't enough, the other steps in.",
+    f1_title:"Video lessons", f1_desc:"Short, clear video lessons for every topic — rewatch the part you need.",
+    f2_title:"Practice & tests", f2_desc:"Auto-graded tests after every topic show exactly where your gaps are.",
+    f3_title:"Personal tutor", f3_desc:"Choose a tutor that fits you and get one-on-one help in live lessons.",
+    subjects_num:"SUBJECTS", subjects_title:"From school to college applicant",
+    s1:"Math", s2:"English", s3:"Physics", s4:"Chemistry", s5:"SAT prep", s6:"DTM prep", s7:"IELTS",
+    how_num:"PROCESS", how_title:"How it works",
+    h1_title:"Find your level", h1_desc:"A short test reveals exactly which topics need work.",
+    h2_title:"Get a personal plan", h2_desc:"The platform orders video lessons and practice to match you.",
+    h3_title:"Connect with a tutor if needed", h3_desc:"Book live lessons for the topics that are still tough.",
+    reg_num:"GET STARTED", reg_title:"Register now", reg_sub:"Get started in minutes — we'll match a course to you.",
+    label_name:"Name", label_phone:"Phone number", label_level:"Level",
+    opt_school:"School student", opt_applicant:"College applicant",
+    btn_submit:"Submit", form_note:"After registering, we'll recommend the best course for you.",
+    footer_text:"© 2026 Bilimyo'l — a learning platform for students", footer_contact:"Telegram: @bilimyol",
+    form_success:"Thanks! We'll get in touch with you soon."
+  }
+};
+
+let currentLang = 'uz';
+
+function applyLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(translations[lang][key] !== undefined){
+      el.innerHTML = translations[lang][key];
+    }
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> applyLang(btn.dataset.lang));
+});
+
+// Ro'yxatdan o'tish formasi -> backend (/api/notify) -> Telegram
+document.getElementById('registerForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const btn = document.getElementById('regSubmitBtn');
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  const payload = {
+    name: document.getElementById('regName').value,
+    phone: document.getElementById('regPhone').value,
+    level: document.getElementById('regLevel').value,
+  };
+
+  try {
+    const res = await fetch('/api/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      alert(translations[currentLang].form_success);
+      e.target.reset();
+    } else {
+      alert(translations[currentLang].form_error || 'Xatolik yuz berdi, qayta urinib ko\'ring.');
+    }
+  } catch (err) {
+    alert(translations[currentLang].form_error || 'Xatolik yuz berdi, qayta urinib ko\'ring.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+});
+</script>
+
+</body>
+</html>
